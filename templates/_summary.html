@@ -1,0 +1,18 @@
+<div class="summary" data-total="{{ total }}" data-active="{{ connected }}"
+     data-progress="{{ progress }}" data-error="{{ errors_count }}"
+     data-disabled="{{ disabled }}" data-filter="{{ filter }}">
+  <nav class="filters" aria-label="Фильтр пробросов">
+    {% macro chip(value, label, count) %}
+    <a class="filter-chip" href="/?filter={{ value }}"{% if filter == value %} aria-current="page"{% endif %}>{{ label }} <strong data-count="{{ value }}">{{ count }}</strong></a>
+    {% endmacro %}
+    {% call chip("all", "Все", total) %}{% endcall %}
+    {% call chip("active", "Активны", connected) %}{% endcall %}
+    {% call chip("progress", "В процессе", progress) %}{% endcall %}
+    {% call chip("error", "Ошибки", errors_count) %}{% endcall %}
+    {% call chip("disabled", "Выключены", disabled) %}{% endcall %}
+  </nav>
+  <div class="summary-meta">
+    <span role="status" data-updated></span>
+    <a href="/?filter={{ filter }}" aria-label="Обновить список пробросов" title="Обновить список">Обновить</a>
+  </div>
+</div>

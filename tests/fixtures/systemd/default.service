@@ -1,0 +1,24 @@
+# Managed by ssh-port-forwarder
+# Settings: {"port":8787,"ssh":"/usr/bin/ssh"}
+[Unit]
+Description=SSH Port Forwarder
+
+[Service]
+Type=notify
+NotifyAccess=main
+WorkingDirectory=%h
+ExecStart=:"/home/test/.local/share/ssh-port-forwarder/bin/ssh-port-forwarder" serve --port 8787 --config-dir "/home/test/.config/ssh-port-forwarder" --data-dir "/home/test/.local/share/ssh-port-forwarder" --state-dir "/home/test/.local/state/ssh-port-forwarder" --ssh-program "/usr/bin/ssh"
+Environment="XDG_CONFIG_HOME=/home/test/.config"
+Environment="XDG_DATA_HOME=/home/test/.local/share"
+Environment="XDG_STATE_HOME=/home/test/.local/state"
+EnvironmentFile=-/home/test/.config/ssh-port-forwarder/environment
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=15
+TimeoutStopSec=10
+KillMode=mixed
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

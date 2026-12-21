@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} — SSH Port Forwarder{% endblock %}
+
+{% block content %}
+<header class="page-heading form-heading">
+  <div>
+    <a class="back-link" href="/">← Пробросы</a>
+    <h1>{{ heading }}</h1>
+  </div>
+</header>
+
+<div class="form-layout">
+  <section class="form-preview" aria-label="Предпросмотр проброса">
+    <h2 class="eyebrow">Маршрут подключения</h2>
+    <ol class="route-preview">
+      <li><span>Этот компьютер</span><code data-preview-local>{{ self.preview_endpoint(form.local_bind, form.local_port) }}</code></li>
+      <li><span>SSH-сервер</span><code data-preview-ssh>{% if form.ssh_host != "" %}{% if form.ssh_user != "" %}{{ form.ssh_user }}@{% endif %}{% if form.ssh_port != "" %}{{ self.preview_endpoint(form.ssh_host, form.ssh_port) }}{% else %}{{ form.ssh_host }}{% endif %}{% else %}—{% endif %}</code></li>
+      <li><span>Удалённый сервис</span><code data-preview-remote>{{ self.preview_endpoint(form.remote_host, form.remote_port) }}</code></li>
+    </ol>
+  </section>
+
+  {% if show_import %}{% include "_import.html" %}{% endif %}
+  {% if import_notice != "" %}<p class="alert success" role="status">{{ import_notice }}</p>{% endif %}
+
+  <section class="panel form-panel" aria-label="Параметры проброса">
+    {% if general_error != "" %}
+    <div class="alert error" role="alert" data-banner>
+      <span>{{ general_error }}{% if show_current %} <a href="{{ action }}/edit">Открыть актуальную версию</a>{% endif %}</span>
+      <button type="button" class="alert-close" data-dismiss aria-label="Закрыть сообщение об ошибке">×</button>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ action }}" data-form>
+      <input type="hidden" name="csrf" value="{{ form.csrf }}">
+      {% if let Some(id) = form.create_id %}<input type="hidden" name="create_id" value="{{ id }}">{% endif %}
+      {% if form.version != "" %}<input type="hidden" name="version" value="{{ form.version }}">{% endif %}
+      <div class="field name-field">
+        <label for="name">Имя проброса</label>
+        <input id="name" name="name" type="text" maxlength="80" placeholder="Например, база данных разработки" required value="{{ form.name }}"{% if name_error != "" %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+        {% if name_error != "" %}<span class="field-error" id="name-error">{{ name_error }}</span>{% endif %}
+      </div>
+
+      <fieldset>
+        <legend><span class="step">01</span> Локальный проброс</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="local_bind">Локальный адрес</label>
+            <input id="local_bind" name="local_bind" type="text" value="{{ form.local_bind }}" aria-describedby="bind-hint{% if local_bind_error != "" %} local_bind-error{% endif %}"{% if local_bind_error != "" %} aria-invalid="true"{% endif %}>
+            <small class="hint" id="bind-hint">127.0.0.1 — доступ только с этого компьютера.</small>
+            {% if local_bind_error != "" %}<span class="field-error" id="local_bind-error">{{ local_bind_error }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="local_port">Локальный порт</label>
+            <input id="local_port" name="local_port" type="number" min="1" max="65535" required placeholder="15432" value="{{ form.local_port }}"{% if local_port_error != "" %} aria-invalid="true" aria-describedby="local_port-error"{% endif %}>
+            {% if local_port_error != "" %}<span class="field-error" id="local_port-error">{{ local_port_error }}</span>{% endif %}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">02</span> SSH-подключение</legend>
+        <div class="field">
+          <label for="ssh_host">SSH-хост</label>
+          <input id="ssh_host" name="ssh_host" type="text" required placeholder="dev-server" value="{{ form.ssh_host }}" aria-describedby="ssh-hint{% if ssh_host_error != "" %} ssh_host-error{% endif %}"{% if ssh_host_error != "" %} aria-invalid="true"{% endif %}>
+          <small class="hint" id="ssh-hint">Адрес сервера или алиас из <code>~/.ssh/config</code>.</small>
+          {% if ssh_host_error != "" %}<span class="field-error" id="ssh_host-error">{{ ssh_host_error }}</span>{% endif %}
+        </div>
+        <details class="ssh-options"{% if self.show_ssh_options() %} open{% endif %}>
+          <summary>Пользователь, SSH-порт и ключ</summary>
+          <p class="hint">Необязательно. Пустые поля оставляют в силе настройки OpenSSH.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ssh_user">SSH-пользователь</label>
+              <input id="ssh_user" name="ssh_user" type="text" value="{{ form.ssh_user }}"{% if ssh_user_error != "" %} aria-invalid="true" aria-describedby="ssh_user-error"{% endif %}>
+              {% if ssh_user_error != "" %}<span class="field-error" id="ssh_user-error">{{ ssh_user_error }}</span>{% endif %}
+            </div>
+            <div class="field">
+              <label for="ssh_port">SSH-порт</label>
+              <input id="ssh_port" name="ssh_port" type="number" min="1" max="65535" value="{{ form.ssh_port }}"{% if ssh_port_error != "" %} aria-invalid="true" aria-describedby="ssh_port-error"{% endif %}>
+              {% if ssh_port_error != "" %}<span class="field-error" id="ssh_port-error">{{ ssh_port_error }}</span>{% endif %}
+            </div>
+            <div class="field field-wide">
+              <label for="identity_file">Путь к SSH-ключу</label>
+              <input id="identity_file" name="identity_file" type="text" placeholder="~/.ssh/id_ed25519" value="{{ form.identity_file }}"{% if identity_file_error != "" %} aria-invalid="true" aria-describedby="identity_file-error"{% endif %}>
+              {% if identity_file_error != "" %}<span class="field-error" id="identity_file-error">{{ identity_file_error }}</span>{% endif %}
+            </div>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">03</span> Удалённый сервис</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="remote_host">Удалённый хост</label>
+            <input id="remote_host" name="remote_host" type="text" value="{{ form.remote_host }}" aria-describedby="target-hint{% if remote_host_error != "" %} remote_host-error{% endif %}"{% if remote_host_error != "" %} aria-invalid="true"{% endif %}>
+            <small class="hint" id="target-hint">Адрес сервиса с точки зрения SSH-сервера.</small>
+            {% if remote_host_error != "" %}<span class="field-error" id="remote_host-error">{{ remote_host_error }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="remote_port">Удалённый порт</label>
+            <input id="remote_port" name="remote_port" type="number" min="1" max="65535" required placeholder="5432" value="{{ form.remote_port }}"{% if remote_port_error != "" %} aria-invalid="true" aria-describedby="remote_port-error"{% endif %}>
+            {% if remote_port_error != "" %}<span class="field-error" id="remote_port-error">{{ remote_port_error }}</span>{% endif %}
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-footer">
+        <label class="switch-field"><input id="enabled" name="enabled" type="checkbox" value="1"{% if enabled_checked %} checked{% endif %}> Запустить сразу</label>
+        <div class="page-actions">
+          <a class="button" href="/">Отмена</a>
+          <button class="button primary" type="submit" data-submit-label="Сохранить">Сохранить</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

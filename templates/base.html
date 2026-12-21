@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}SSH Port Forwarder{% endblock %}</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержимому</a>
+
+  <header class="topbar">
+    <a class="brand-link" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M7 11h18l-4-4m4 14H7l4 4" stroke="var(--accent-contrast)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      SSH Port Forwarder
+    </a>
+    <span class="service-status" aria-label="Адрес локальной панели">
+      <span class="service-dot" aria-hidden="true"></span><code data-service-host>127.0.0.1</code>
+    </span>
+  </header>
+
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    Сервис работает только на 127.0.0.1 и использует системный OpenSSH.
+  </footer>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Подтвердите действие</h2>
+      <p data-confirm-message></p>
+      <div class="dialog-actions">
+        <button class="button" value="cancel">Отмена</button>
+        <button class="button danger" value="confirm">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

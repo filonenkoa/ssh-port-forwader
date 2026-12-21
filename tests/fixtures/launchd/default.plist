@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.darkspire.ssh-port-forwarder</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/test/Library/Application Support/ssh-port-forwarder/bin/ssh-port-forwarder</string>
+        <string>serve</string>
+        <string>--port</string>
+        <string>8787</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    <key>StandardOutPath</key>
+    <string>/Users/test/Library/Logs/ssh-port-forwarder.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/test/Library/Logs/ssh-port-forwarder.log</string>
+</dict>
+</plist>

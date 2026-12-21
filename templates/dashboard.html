@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if startup_warning != "" %}
+<div class="alert warning" role="alert" data-banner>
+  <span>{{ startup_warning }}</span>
+  <button type="button" class="alert-close" data-dismiss aria-label="Закрыть предупреждение">×</button>
+</div>
+{% endif %}
+{% if notice != "" %}
+<div class="alert success" role="status" data-banner>
+  <span>{{ notice }}</span>
+  <button type="button" class="alert-close" data-dismiss aria-label="Закрыть уведомление">×</button>
+</div>
+{% endif %}
+{% if error != "" %}
+<div class="alert error" role="alert" data-banner>
+  <span>{{ error }}</span>
+  <button type="button" class="alert-close" data-dismiss aria-label="Закрыть сообщение об ошибке">×</button>
+</div>
+{% endif %}
+
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Локальная сеть / SSH</p>
+    <h1>Пробросы</h1>
+    <p class="lede">Локальные адреса, маршруты и состояние подключений.</p>
+  </div>
+  <nav class="page-actions" aria-label="Основные действия">
+    <a class="button" href="/tunnels/new#import">Из команды</a>
+    <a class="button primary" href="/tunnels/new"><span aria-hidden="true">＋</span> Новый проброс</a>
+  </nav>
+</header>
+
+<section class="panel table-panel" data-status-url="/api/status?filter={{ filter }}" data-session="{{ self.session() }}" aria-label="Список пробросов">
+  {% include "_summary.html" %}
+  <div id="tunnel-list">{% include "_tunnel_rows.html" %}</div>
+  <p class="list-notice" data-list-notice role="status" hidden></p>
+</section>
+<template id="log-content">
+  <div class="log-tools">
+    <strong>Журнал SSH</strong>
+    <button type="button" class="button small" data-pause-log aria-pressed="false">Пауза</button>
+    <button type="button" class="button small" data-copy-log>Копировать</button>
+  </div>
+  <p class="log-warning" data-log-warning role="status" hidden>Не удалось обновить журнал. Данные устарели. Повторим автоматически.</p>
+  <div data-log-body><p class="log-placeholder">Загрузка журнала…</p></div>
+</template>
+{% endblock %}

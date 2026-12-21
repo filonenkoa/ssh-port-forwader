@@ -1,0 +1,22 @@
+<details class="panel import-panel" id="import"{% if import_error != "" %} open{% endif %}>
+  <summary>Вставить SSH-команду</summary>
+  <p class="hint">Команда не выполняется — сервис только разбирает её и заполняет поля.</p>
+
+  {% if import_error != "" %}
+  <div class="alert error" role="alert" data-banner>
+    <span>{{ import_error }}</span>
+    <button type="button" class="alert-close" data-dismiss aria-label="Закрыть сообщение об ошибке">×</button>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/tunnels/import" data-import>
+    <input type="hidden" name="csrf" value="{{ form.csrf }}">
+    <div class="field">
+      <label for="command">SSH-команда</label>
+      {# HTML strips the first newline after the opening textarea tag. #}
+      <textarea id="command" name="command" rows="3" maxlength="4096" placeholder="ssh -L 18080:127.0.0.1:18080 user@host">
+{{ import_command }}</textarea>
+    </div>
+    <button class="button" type="submit">Разобрать</button>
+  </form>
+</details>

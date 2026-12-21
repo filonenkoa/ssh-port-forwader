@@ -1,0 +1,11 @@
+<div class="log-content" data-line-count="{{ line_count }}" aria-label="Журнал SSH: {{ name }}">
+  {% if last_error != "" %}
+  <div class="log-error" role="alert">{{ last_error }}</div>
+  {% endif %}
+  {% if lines.is_empty() %}
+  <p class="log-empty">SSH пока ничего не сообщил. Журнал появится после запуска.</p>
+  {% else %}
+  <pre class="log-output">{% for line in lines %}{{ line }}
+{% endfor %}</pre>
+  {% endif %}
+</div>

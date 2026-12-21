@@ -1,0 +1,81 @@
+<div class="empty-state"{% if !tunnels.is_empty() %} hidden{% endif %}>
+  {% if filter != "all" %}
+  <h2>По этому фильтру пробросов нет</h2>
+  <a class="button" href="/?filter=all">Показать все пробросы</a>
+  {% else %}
+  <p class="empty-route"><span>Этот компьютер</span> → <span>SSH</span> → <span>Сервис</span></p>
+  <h2>Пока нет ни одного проброса</h2>
+  <p>Подключите удалённый сервис, чтобы открыть его по локальному адресу.</p>
+  <div class="empty-actions">
+    <a class="button primary" href="/tunnels/new">Добавить вручную</a>
+    <a class="button" href="/tunnels/new#import">Вставить команду</a>
+  </div>
+  {% endif %}
+</div>
+<table class="tunnel-table"{% if tunnels.is_empty() %} hidden{% endif %}>
+  <caption class="visually-hidden">SSH-пробросы</caption>
+  <thead>
+    <tr>
+      <th scope="col">Проброс и маршрут</th>
+      <th scope="col">Локальный адрес</th>
+      <th scope="col">Состояние</th>
+      <th scope="col"><span class="visually-hidden">Действия</span></th>
+    </tr>
+  </thead>
+  {% for row in tunnels %}
+  <tbody id="tunnel-{{ row.id }}" data-config="{{ row.config_tag }}">
+    <tr class="tunnel-row{% if row.is_problem %} problem{% endif %}">
+      <td class="tunnel-name">
+        <strong>{{ row.name }}</strong>
+        <div class="route" aria-label="SSH-сервер и удалённая цель"><code>{{ row.ssh_label }}</code> <span>→</span> <code>{{ row.remote_endpoint }}</code></div>
+      </td>
+      <td class="endpoint-cell">
+        <span class="mobile-label">Локальный адрес</span>
+        <code class="endpoint">{{ row.local_endpoint }}</code>
+        <div class="inline-actions">
+          <button type="button" class="text-action" data-copy="{{ row.local_endpoint }}" aria-label="Скопировать локальный адрес">Копировать</button>
+          {% if let Some(url) = row.local_url %}
+          <a class="text-action open-service" data-url="{{ url }}" target="_blank" rel="noreferrer"{% if row.is_active %} href="{{ url }}"{% else %} hidden{% endif %}>Открыть HTTP ↗</a>
+          {% endif %}
+        </div>
+      </td>
+      <td class="status-cell" id="status-{{ row.id }}">
+        {% include "_status.html" %}
+        <div class="inline-actions">
+          <a class="text-action" href="/partials/tunnels/{{ row.id }}/log" data-log-toggle aria-expanded="false" aria-controls="log-{{ row.id }}">Журнал SSH <span class="log-count" data-log-count-label>{{ row.log_line_count }}</span></a>
+          {% if row.enabled %}
+          <form method="post" action="/tunnels/{{ row.id }}/retry">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="version" value="{{ row.config_tag }}">
+            <button type="submit" class="text-action" name="recheck" value="1" data-recheck{% if row.state_class != "unconfirmed" %} hidden{% endif %}>Проверить снова</button>
+            <button type="submit" class="text-action" data-retry>{% if row.is_problem %}Повторить{% else %}Перезапустить{% endif %}</button>
+          </form>
+          {% endif %}
+        </div>
+      </td>
+      <td class="actions-cell">
+        <div class="actions">
+          <form method="post" action="/tunnels/{{ row.id }}/toggle">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="version" value="{{ row.config_tag }}">
+            <input type="hidden" name="enabled" value="{% if row.enabled %}0{% else %}1{% endif %}">
+            <button class="switch" type="submit" aria-pressed="{{ row.enabled }}" aria-label="{% if row.enabled %}Выключить{% else %}Включить{% endif %} проброс {{ row.name }}" title="{% if row.enabled %}Выключить{% else %}Включить{% endif %} проброс"><span class="switch-track" aria-hidden="true"></span></button>
+          </form>
+          <details class="menu">
+            <summary aria-label="Действия с пробросом {{ row.name }}" title="Ещё действия">⋯</summary>
+            <div class="menu-panel">
+              <a href="/tunnels/{{ row.id }}/edit">Изменить</a>
+              <form method="post" action="/tunnels/{{ row.id }}/delete" data-confirm="Удалить проброс «{{ row.name }}»?">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="version" value="{{ row.config_tag }}">
+                <button type="submit" class="danger">Удалить</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      </td>
+    </tr>
+    <tr id="log-{{ row.id }}" class="log-row" data-log-url="/partials/tunnels/{{ row.id }}/log" hidden><td colspan="4"></td></tr>
+  </tbody>
+  {% endfor %}
+</table>
